@@ -169,7 +169,12 @@ def api_corridor_timeout(request: web.Request, body: dict):
 @_safe
 def api_locks(request: web.Request):
     q = request.rel_url.query
-    return {"列表": 锁定服.列表(q.get("走廊编号"), q.get("状态")), "批次": 锁定服.装载批列表()}
+    return {
+        "列表": 锁定服.列表(q.get("走廊编号"), q.get("状态")),
+        "批次": 锁定服.装载批列表(),
+        "折叠": 锁定服.折叠记录列表(q.get("走廊编号")),
+        "账册": 锁定服.幂等账册列表(),
+    }
 
 
 @_safe

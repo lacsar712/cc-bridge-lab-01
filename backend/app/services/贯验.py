@@ -54,6 +54,17 @@ def _合计(conn, 走廊编号: str) -> tuple[float, float, float]:
     return float(lock_sum), float(mint_sum), float(refund_sum)
 
 
+def _折影(conn, 走廊编号: str) -> tuple[int, float]:
+    """折影分流统计：只读影子归档，不并入锁定合计。"""
+    row = conn.execute(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(f.金额),0) AS s "
+        "FROM 折叠记录 f JOIN 锁定收据 l ON l.编号 = f.首装编号 "
+        "WHERE l.走廊编号=?",
+        (走廊编号,),
+    ).fetchone()
+    return int(row["n"]), float(row["s"])
+
+
 def 执行(走廊编号: str, 业务日: str | None = None) -> dict:
     走廊服.取(走廊编号)
     业务日 = (业务日 or 今日()).strip()
@@ -79,6 +90,7 @@ def 预览(走廊编号: str) -> dict:
     conn = 连接()
     try:
         lock_s, mint_s, refund_s = _合计(conn, 走廊编号)
+        折影条数, 折影合计 = _折影(conn, 走廊编号)
     finally:
         conn.close()
     差额 = round(lock_s - mint_s - refund_s, 6)
@@ -91,4 +103,6 @@ def 预览(走廊编号: str) -> dict:
         "差额": 差额,
         "结论": "对齐" if abs(差额) <= 公差 else "落差",
         "公差": 公差,
+        "折影条数": 折影条数,
+        "折影合计": 折影合计,
     }

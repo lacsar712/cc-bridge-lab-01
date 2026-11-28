@@ -36,6 +36,8 @@ def 取(编号: str) -> dict:
 
 def 核验(payload: dict, 核验人: str) -> dict:
     锁定编号 = str(payload.get("锁定编号", "")).strip()
+    if 锁定服.是否折影(锁定编号):
+        raise ValueError(f"折叠锁影为只读归档，不可核验：{锁定编号}")
     lock = 锁定服.取(锁定编号)
     校.断言锁定可证(lock["状态"])
     根 = 校.检查哈希(str(payload.get("默克尔根", "")), "默克尔根")
