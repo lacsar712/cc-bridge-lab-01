@@ -1,0 +1,12 @@
+{
+  "label": "bridge-01",
+  "port": 8901,
+  "login_url": "http://127.0.0.1:8901/login",
+  "http_status": 200,
+  "checks": [
+    "含登录相关文案",
+    "含密码表单线索"
+  ],
+  "passed": true,
+  "checked_at": "2026-11-28T16:10:00+08:00"
+}
